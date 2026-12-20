@@ -48,3 +48,17 @@ IA.md          journal d'utilisation de l'IA
 - [ ] TP6 · Tests et qualité
 - [ ] TP7 · Travail collaboratif
 - [ ] TP8 · API web et volet IA
+
+## Organisation du projet
+
+Ce projet est réalisé individuellement dans le cadre du TP M114.
+
+**Développeuse :** Imane Elouardi
+
+**Rôle :**
+- Configuration de l'environnement Python.
+- Développement du package SoukConnect.
+- Réalisation des tests avec Pytest.
+- Vérification du code avec Ruff.
+- Gestion des versions avec Git et GitHub.
+- Création de l'interface Web.

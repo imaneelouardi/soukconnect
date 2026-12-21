@@ -31,3 +31,10 @@ class PanierVideError(SoukConnectError):
 
 class TransitionInterditeError(SoukConnectError):
     """Le statut actuel de la commande n'autorise pas cette action."""
+
+class PaiementRefuseError(SoukConnectError):
+    """Le paiement a été refusé."""
+
+# Alias pour assurer la compatibilité avec les noms utilisés dans le TP.
+PaiementRefuse = PaiementRefuseError
+TransitionInterdite = TransitionInterditeError

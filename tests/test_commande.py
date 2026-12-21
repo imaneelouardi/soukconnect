@@ -1,3 +1,4 @@
+
 import re
 from decimal import Decimal
 
@@ -5,19 +6,24 @@ import pytest
 
 from soukconnect.client import Client
 from soukconnect.commande import Commande, StatutCommande
-from soukconnect.exceptions import PanierVideError, StockInsuffisantError, TransitionInterditeError
+from soukconnect.exceptions import (
+    PanierVideError,
+    StockInsuffisantError,
+    TransitionInterditeError,
+)
+from soukconnect.paiement import PaiementLivraison
 from soukconnect.panier import Panier
-from soukconnect.produit import Produit
+from soukconnect.produit import Produit, ProduitEnStock
 
 YOUSSEF = Client("Youssef Alaoui", "youssef@example.ma", "Casablanca")
 
 
 def huile(stock: int = 10) -> Produit:
-    return Produit("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
+    return ProduitEnStock("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
 
 
 def tapis(stock: int = 2) -> Produit:
-    return Produit("TAP-01", "Tapis Azilal 2 × 1 m", Decimal("1200.00"), stock)
+    return ProduitEnStock("TAP-01", "Tapis Azilal 2 × 1 m", Decimal("1200.00"), stock)
 
 
 def commande_de(*achats: tuple[Produit, int]) -> Commande:
@@ -55,33 +61,33 @@ def test_reservation_tout_ou_rien():
     panier = Panier(YOUSSEF)
     panier.ajouter(produit_ok, 2)
     panier.ajouter(produit_rare, 1)
-    produit_rare.reserver(1)  # un autre client prend le dernier tapis entre-temps
+    produit_rare.reserver(1)
     with pytest.raises(StockInsuffisantError):
         Commande.depuis_panier(panier)
-    assert produit_ok.stock == 10  # la réservation de l'huile a été défaite
+    assert produit_ok.stock == 10
 
 
 def test_le_prix_est_fige_a_la_commande():
     produit = huile()
     commande = commande_de((produit, 2))
-    produit.prix = Decimal("199.00")  # Fatima change son prix après la commande
+    produit.prix = Decimal("199.00")
     assert commande.sous_total() == Decimal("299.80")
 
 
 def test_frais_de_livraison_sous_le_seuil():
-    commande = commande_de((huile(), 1))  # 149,90 DH
+    commande = commande_de((huile(), 1))
     assert commande.frais_livraison() == Decimal("35")
     assert commande.total() == Decimal("184.90")
 
 
 def test_livraison_gratuite_au_dela_de_500():
-    commande = commande_de((tapis(), 1))  # 1 200 DH
+    commande = commande_de((tapis(), 1))
     assert commande.frais_livraison() == Decimal("0")
 
 
 def test_cycle_de_vie_normal():
     commande = commande_de((huile(), 1))
-    commande.payer()
+    commande.payer(PaiementLivraison())
     commande.expedier()
     commande.livrer()
     assert commande.statut is StatutCommande.LIVREE
@@ -96,7 +102,7 @@ def test_on_ne_peut_pas_expedier_une_commande_non_payee():
 
 def test_on_ne_peut_pas_annuler_une_commande_expediee():
     commande = commande_de((huile(), 1))
-    commande.payer()
+    commande.payer(PaiementLivraison())
     commande.expedier()
     with pytest.raises(TransitionInterditeError):
         commande.annuler()
